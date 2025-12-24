@@ -9,6 +9,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.16.6"
+    "astro": "^5.16.6",
+    "mammoth": "^1.8.0",
+    "marked": "^12.0.2"
   }
 }

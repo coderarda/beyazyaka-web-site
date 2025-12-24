@@ -1,0 +1,116 @@
+---
+import PdfUploadForm from '../components/PdfUploadForm.astro';
+import DarkModeToggle from '../components/DarkModeToggle.astro';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+		<title>CMS - Beyazyaka</title>
+		<style>
+			body,h1,h2,h3,h4,h5,h6 {font-family: Roboto, sans-serif;}
+			
+			body {
+				transition: background-color 0.3s, color 0.3s;
+			}
+			
+			.w3-white:hover {
+				background-color: #f1f1f1 !important;
+			}
+			
+			/* Navbar button styling for light mode */
+			.w3-row.w3-blue .w3-button.w3-white {
+				background-color: #1e40af !important;
+				color: #ffffff !important;
+			}
+			
+			.w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #1e3a8a !important;
+			}
+			
+			body.dark-mode {
+				background-color: #1a1a1a;
+				color: #e0e0e0;
+			}
+			
+			body.dark-mode .w3-blue {
+				background-color: #2c2c54 !important;
+			}
+			
+			body.dark-mode .w3-white {
+				background-color: #3a3a3a !important;
+				color: #e0e0e0 !important;
+			}
+			
+			body.dark-mode .w3-white:hover {
+				background-color: #4a4a4a !important;
+			}
+			
+			/* Navbar button styling for dark mode */
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white {
+				background-color: #3a4555 !important;
+				color: #ffffff !important;
+			}
+			
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #4a5565 !important;
+			}
+
+			.cms-container {
+				max-width: 1000px;
+				margin: 40px auto;
+				padding: 0 20px;
+			}
+
+			.cms-header {
+				display: flex;
+				align-items: center;
+				gap: 15px;
+				margin-bottom: 30px;
+			}
+
+			.cms-header h1 {
+				margin: 0;
+			}
+
+			.cms-badge {
+				background-color: #1e40af;
+				color: white;
+				padding: 5px 10px;
+				border-radius: 4px;
+				font-size: 0.85em;
+				font-weight: 500;
+			}
+
+			body.dark-mode .cms-badge {
+				background-color: #6b9cdf !important;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="w3-row w3-container w3-blue w3-padding-large w3-flex" style="flex-direction: row; align-items: center; gap: 16px;">
+			<h4>
+			<b>Beyazyaka</b></h4>
+			<a href="/" class="w3-button w3-round w3-white w3-margin-left" style="font-size: 1.17em;">Ana sayfa</a>
+			<button id="darkModeToggle" class="w3-button w3-round w3-white" style="margin-left: auto;">🌙</button>
+		</div>
+
+		<div class="cms-container">
+			<div class="cms-header">
+				<h1>📋 CMS Dashboard</h1>
+				<span class="cms-badge">Admin</span>
+			</div>
+
+			<p>Convert Word documents to Markdown blog posts and manage existing uploads.</p>
+
+			<PdfUploadForm />
+		</div>
+		
+		<DarkModeToggle />
+	</body>
+</html>

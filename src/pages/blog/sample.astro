@@ -1,0 +1,172 @@
+---
+// Blog post page for individual blog entries
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+		<title>Blog Post - Beyazyaka</title>
+		<style>
+			body,h1,h2,h3,h4,h5,h6 {font-family: Roboto, sans-serif;}
+			
+			body {
+				transition: background-color 0.3s, color 0.3s;
+			}
+			
+			.w3-white:hover {
+				background-color: #f1f1f1 !important;
+			}
+			
+			/* Navbar button styling for light mode */
+			.w3-row.w3-blue .w3-button.w3-white {
+				background-color: #1e40af !important;
+				color: #ffffff !important;
+			}
+			
+			.w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #1e3a8a !important;
+			}
+			
+			body.dark-mode {
+				background-color: #1a1a1a;
+				color: #e0e0e0;
+			}
+			
+			body.dark-mode .w3-blue {
+				background-color: #2c2c54 !important;
+			}
+			
+			body.dark-mode .w3-white {
+				background-color: #3a3a3a !important;
+				color: #e0e0e0 !important;
+			}
+			
+			body.dark-mode .w3-white:hover {
+				background-color: #4a4a4a !important;
+			}
+			
+			/* Navbar button styling for dark mode */
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white {
+				background-color: #3a4555 !important;
+				color: #ffffff !important;
+			}
+			
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #4a5565 !important;
+			}
+
+			.article-container {
+				max-width: 800px;
+				margin: 40px auto;
+				padding: 0 20px;
+				background-color: white;
+				padding: 40px;
+				border-radius: 8px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+			}
+
+			body.dark-mode .article-container {
+				background-color: #2a2a2a !important;
+				color: #e0e0e0 !important;
+			}
+
+			.article-meta {
+				color: #888;
+				font-size: 0.95em;
+				margin-bottom: 30px;
+				border-bottom: 1px solid #e0e0e0;
+				padding-bottom: 20px;
+			}
+
+			body.dark-mode .article-meta {
+				color: #a0a0a0 !important;
+				border-bottom-color: #444 !important;
+			}
+
+			.back-button {
+				display: inline-block;
+				margin-bottom: 20px;
+				color: #1e40af;
+				text-decoration: none;
+			}
+
+			body.dark-mode .back-button {
+				color: #6b9cdf !important;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="w3-row w3-container w3-blue w3-padding-large w3-flex" style="flex-direction: row; align-items: center; gap: 16px;">
+			<h4>
+			<b>Beyazyaka</b></h4>
+			<a href="/" class="w3-button w3-round w3-white w3-margin-left" style="font-size: 1.17em;">Ana sayfa</a>
+			<button id="darkModeToggle" class="w3-button w3-round w3-white" style="margin-left: auto;">🌙</button>
+		</div>
+
+		<div class="article-container">
+			<a href="/" class="back-button">← Back to Home</a>
+			
+			<article>
+				<h1>Blog Post Title</h1>
+				<div class="article-meta">
+					<p><strong>Author:</strong> Beyazyaka Team</p>
+					<p><strong>Published:</strong> December 24, 2025</p>
+				</div>
+
+				<p>This is a sample blog post template. You can create individual blog posts by adding them to your src/pages/blog/ directory.</p>
+
+				<h2>Getting Started</h2>
+				<p>To add new blog posts:</p>
+				<ol>
+					<li>Create a new .astro file in the src/pages/blog/ directory</li>
+					<li>Add your content following this template</li>
+					<li>The post will be automatically available at /blog/[filename]</li>
+				</ol>
+
+				<h2>Features</h2>
+				<ul>
+					<li>Dark mode support</li>
+					<li>Responsive design</li>
+					<li>Easy to customize</li>
+					<li>PDF resource support</li>
+				</ul>
+
+				<p>Feel free to modify this template to match your blog's style and content needs.</p>
+			</article>
+		</div>
+		
+		<script is:inline>
+			// Load dark mode preference immediately to prevent flash
+			if (localStorage.getItem('darkMode') === 'enabled') {
+				document.body.classList.add('dark-mode');
+			}
+		</script>
+		
+		<script>
+			const darkModeToggle = document.getElementById('darkModeToggle')!;
+			const body = document.body;
+			
+			// Set initial icon based on current mode
+			if (body.classList.contains('dark-mode')) {
+				darkModeToggle.textContent = '☀️';
+			}
+			
+			darkModeToggle.addEventListener('click', () => {
+				body.classList.toggle('dark-mode');
+				
+				if (body.classList.contains('dark-mode')) {
+					localStorage.setItem('darkMode', 'enabled');
+					darkModeToggle.textContent = '☀️';
+				} else {
+					localStorage.setItem('darkMode', 'disabled');
+					darkModeToggle.textContent = '🌙';
+				}
+			});
+		</script>
+	</body>
+</html>

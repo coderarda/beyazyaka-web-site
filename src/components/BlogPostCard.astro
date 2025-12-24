@@ -1,0 +1,54 @@
+---
+const { title, description, date, author, slug } = Astro.props;
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  author: string;
+  slug: string;
+}
+---
+
+<div class="w3-card w3-margin w3-white blog-post-card">
+  <div class="w3-container w3-padding">
+    <h3 class="w3-text-blue">
+      <a href={`/blog/${slug}`} style="text-decoration: none; color: inherit;">
+        {title}
+      </a>
+    </h3>
+    <p class="w3-text-grey" style="margin-bottom: 10px;">
+      <small>By {author} • {date.toLocaleDateString()}</small>
+    </p>
+    <p>{description}</p>
+    <a href={`/blog/${slug}`} class="w3-button w3-blue w3-round">Read More →</a>
+  </div>
+</div>
+
+<style>
+  .blog-post-card {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+  }
+  
+  .blog-post-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  :global(body.dark-mode) .blog-post-card {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+  }
+
+  :global(body.dark-mode) .w3-text-blue {
+    color: #6b9cdf !important;
+  }
+
+  :global(body.dark-mode) a {
+    color: #6b9cdf !important;
+  }
+
+  :global(body.dark-mode) .w3-text-grey {
+    color: #a0a0a0 !important;
+  }
+</style>
