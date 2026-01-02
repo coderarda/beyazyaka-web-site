@@ -1,0 +1,225 @@
+---
+import DarkModeToggle from '../../components/DarkModeToggle.astro';
+import { getWordBlogPostsByCategory, getAllCategories } from '../../utils/wordBlogPosts';
+import { CATEGORIES } from '../../config';
+
+export async function getStaticPaths() {
+	return CATEGORIES.map((category) => ({
+		params: { category },
+	}));
+}
+
+const { category } = Astro.params;
+const posts = getWordBlogPostsByCategory(category);
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+		<title>{category} - Beyazyaka</title>
+		<style>
+			body,h1,h2,h3,h4,h5,h6 {font-family: Roboto, sans-serif;}
+			
+			body {
+				transition: background-color 0.3s, color 0.3s;
+			}
+			
+			.w3-white:hover {
+				background-color: #f1f1f1 !important;
+			}
+			
+			/* Navbar button styling for light mode */
+			.w3-row.w3-blue .w3-button.w3-white {
+				background-color: #1e40af !important;
+				color: #ffffff !important;
+			}
+			
+			.w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #1e3a8a !important;
+			}
+			
+			body.dark-mode {
+				background-color: #1a1a1a;
+				color: #e0e0e0;
+			}
+			
+			body.dark-mode .w3-blue {
+				background-color: #2c2c54 !important;
+			}
+			
+			body.dark-mode .w3-white {
+				background-color: #3a3a3a !important;
+				color: #e0e0e0 !important;
+			}
+			
+			body.dark-mode .w3-white:hover {
+				background-color: #4a4a4a !important;
+			}
+			
+			/* Navbar button styling for dark mode */
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white {
+				background-color: #3a4555 !important;
+				color: #ffffff !important;
+			}
+			
+			body.dark-mode .w3-row.w3-blue .w3-button.w3-white:hover {
+				background-color: #4a5565 !important;
+			}
+
+			.blog-section {
+				max-width: 900px;
+				margin: 40px auto;
+				padding: 0 20px;
+			}
+
+			.blog-card {
+				background-color: white;
+				padding: 20px;
+				margin-bottom: 20px;
+				border-radius: 8px;
+				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+				transition: box-shadow 0.3s ease;
+			}
+
+			.blog-card:hover {
+				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			}
+
+			body.dark-mode .blog-card {
+				background-color: #2a2a2a !important;
+				color: #e0e0e0 !important;
+			}
+
+			.blog-card h3 {
+				color: #1e40af;
+				margin-top: 0;
+			}
+
+			body.dark-mode .blog-card h3 {
+				color: #6b9cdf !important;
+			}
+
+			.blog-meta {
+				color: #888;
+				font-size: 0.9em;
+				margin-bottom: 10px;
+			}
+
+			body.dark-mode .blog-meta {
+				color: #a0a0a0 !important;
+			}
+
+			.category-badge {
+				display: inline-block;
+				background-color: #1e40af;
+				color: white;
+				padding: 4px 12px;
+				border-radius: 12px;
+				font-size: 0.85em;
+				margin-bottom: 15px;
+			}
+
+			body.dark-mode .category-badge {
+				background-color: #4a5565 !important;
+			}
+
+			.empty-state {
+				text-align: center;
+				padding: 60px 20px;
+				color: #888;
+			}
+
+			body.dark-mode .empty-state {
+				color: #a0a0a0 !important;
+			}
+
+			.dropdown {
+				position: relative;
+				display: inline-block;
+			}
+
+			.dropdown-content {
+				display: none;
+				position: absolute;
+				background-color: #f9f9f9;
+				min-width: 160px;
+				box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+				z-index: 1000;
+				border-radius: 4px;
+				margin-top: 2px;
+			}
+
+			.dropdown-content a {
+				color: black;
+				padding: 12px 16px;
+				text-decoration: none;
+				display: block;
+			}
+
+			.dropdown-content a:hover {
+				background-color: #f1f1f1;
+			}
+
+			.dropdown:hover .dropdown-content {
+				display: block;
+			}
+
+			body.dark-mode .dropdown-content {
+				background-color: #3a3a3a !important;
+			}
+
+			body.dark-mode .dropdown-content a {
+				color: #e0e0e0 !important;
+			}
+
+			body.dark-mode .dropdown-content a:hover {
+				background-color: #4a4a4a !important;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="w3-row w3-container w3-blue w3-padding-large w3-flex" style="flex-direction: row; align-items: center; gap: 16px;">
+			<h4>
+			<b>Beyazyaka</b></h4>
+			<a href="/" class="w3-button w3-round w3-white w3-margin-left" style="font-size: 1.17em;">Ana sayfa</a>
+			<div class="dropdown">
+				<button class="w3-button w3-round w3-white" style="font-size: 1.17em;">Categories ▼</button>
+				<div class="dropdown-content">
+					{CATEGORIES.map((cat) => (
+						<a href={`/category/${cat}`}>{cat}</a>
+					))}
+				</div>
+			</div>
+			<button id="darkModeToggle" class="w3-button w3-round w3-white" style="margin-left: auto;">🌙</button>
+		</div>
+
+		<!-- Category Blog Section -->
+		<div class="blog-section">
+			<div class="category-badge">{category}</div>
+			<h2>Posts in {category}</h2>
+			
+			{posts.length === 0 ? (
+				<div class="empty-state">
+					<p>No posts found in this category yet.</p>
+					<a href="/" class="w3-button w3-blue w3-round">Back to Home</a>
+				</div>
+			) : (
+				posts.map((post) => (
+					<div class="blog-card">
+						<h3>
+							📝 {post.title}
+						</h3>
+						<p class="blog-meta">By {post.author} • {post.date.toLocaleDateString()}</p>
+						<div class="blog-content" set:html={post.content} />
+					</div>
+				))
+			)}
+		</div>
+		<DarkModeToggle />
+	</body>
+</html>

@@ -9,8 +9,14 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/react": "^4.4.2",
     "astro": "^5.16.6",
     "mammoth": "^1.8.0",
-    "marked": "^12.0.2"
+    "marked": "^12.0.2",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7"
   }
 }

@@ -1,7 +1,9 @@
 ---
 import DarkModeToggle from '../components/DarkModeToggle.astro';
-import { getWordBlogPosts } from '../utils/wordBlogPosts';
-import { BLOG_POSTS } from '../config';
+import { getWordBlogPosts, getAllCategories } from '../utils/wordBlogPosts';
+import { BLOG_POSTS, CATEGORIES } from '../config';
+
+const usedCategories = getAllCategories();
 ---
 
 <html lang="en">
@@ -146,6 +148,101 @@ import { BLOG_POSTS } from '../config';
 			body.dark-mode .pdf-list a {
 				color: #6b9cdf !important;
 			}
+
+			.category-badge {
+				display: inline-block;
+				background-color: #1e40af;
+				color: white;
+				padding: 4px 12px;
+				border-radius: 12px;
+				font-size: 0.85em;
+				margin-right: 8px;
+				margin-bottom: 8px;
+				text-decoration: none;
+				transition: background-color 0.3s;
+			}
+
+			.category-badge:hover {
+				background-color: #1e3a8a;
+			}
+
+			body.dark-mode .category-badge {
+				background-color: #4a5565 !important;
+			}
+
+			body.dark-mode .category-badge:hover {
+				background-color: #5a6575 !important;
+			}
+
+			.categories-section {
+				max-width: 900px;
+				margin: 20px auto;
+				padding: 20px;
+				background-color: #f5f5f5;
+				border-radius: 8px;
+			}
+
+			body.dark-mode .categories-section {
+				background-color: #2a2a2a !important;
+			}
+
+			.post-category {
+				display: inline-block;
+				background-color: #e5e7eb;
+				color: #374151;
+				padding: 2px 8px;
+				border-radius: 8px;
+				font-size: 0.8em;
+				margin-bottom: 8px;
+			}
+
+			body.dark-mode .post-category {
+				background-color: #4a5565 !important;
+				color: #e0e0e0 !important;
+			}
+
+			.dropdown {
+				position: relative;
+				display: inline-block;
+			}
+
+			.dropdown-content {
+				display: none;
+				position: absolute;
+				background-color: #f9f9f9;
+				min-width: 160px;
+				box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+				z-index: 1000;
+				border-radius: 4px;
+				margin-top: 2px;
+			}
+
+			.dropdown-content a {
+				color: black;
+				padding: 12px 16px;
+				text-decoration: none;
+				display: block;
+			}
+
+			.dropdown-content a:hover {
+				background-color: #f1f1f1;
+			}
+
+			.dropdown:hover .dropdown-content {
+				display: block;
+			}
+
+			body.dark-mode .dropdown-content {
+				background-color: #3a3a3a !important;
+			}
+
+			body.dark-mode .dropdown-content a {
+				color: #e0e0e0 !important;
+			}
+
+			body.dark-mode .dropdown-content a:hover {
+				background-color: #4a4a4a !important;
+			}
 		</style>
 	</head>
 	<body>
@@ -153,8 +250,30 @@ import { BLOG_POSTS } from '../config';
 			<h4>
 			<b>Beyazyaka</b></h4>
 			<a href="/" class="w3-button w3-round w3-white w3-margin-left" style="font-size: 1.17em;">Ana sayfa</a>
+			{usedCategories.length > 0 && (
+				<div class="dropdown">
+					<button class="w3-button w3-round w3-white" style="font-size: 1.17em;">Categories ▼</button>
+					<div class="dropdown-content">
+						{usedCategories.map((cat) => (
+							<a href={`/category/${cat}`}>{cat}</a>
+						))}
+					</div>
+				</div>
+			)}
 			<button id="darkModeToggle" class="w3-button w3-round w3-white" style="margin-left: auto;">🌙</button>
 		</div>
+
+		<!-- Categories Section -->
+		{usedCategories.length > 0 && (
+			<div class="categories-section">
+				<h3>Browse by Category</h3>
+				<div>
+					{usedCategories.map((cat) => (
+						<a href={`/category/${cat}`} class="category-badge">{cat}</a>
+					))}
+				</div>
+			</div>
+		)}
 
 		<!-- Blog Section -->
 		<div class="blog-section">
@@ -163,51 +282,28 @@ import { BLOG_POSTS } from '../config';
 			{BLOG_POSTS.map((post) => (
 				<div class="blog-card">
 					<h3>
-						<a href={`/blog/${post.slug}`} style="text-decoration: none; color: inherit;">
-							{post.title}
-						</a>
+						{post.title}
 					</h3>
 					<p class="blog-meta">By {post.author} • {post.date.toLocaleDateString()}</p>
-					<p>{post.description}</p>
-					<a href={`/blog/${post.slug}`} class="w3-button w3-blue w3-round">Read More →</a>
+					<div class="blog-content">
+						<p>{post.description}</p>
+					</div>
 				</div>
 			))}
 
 			{getWordBlogPosts().map((post) => (
 				<div class="blog-card">
+					{post.category && (
+						<span class="post-category">{post.category}</span>
+					)}
 					<h3>
-						<a href={`/blog/${post.slug}`} style="text-decoration: none; color: inherit;">
-							📝 {post.title}
-						</a>
+						{post.title}
 					</h3>
 					<p class="blog-meta">By {post.author} • {post.date.toLocaleDateString()}</p>
-					<p>{post.description}</p>
-					<a href={`/blog/${post.slug}`} class="w3-button w3-blue w3-round">Read Post →</a>
+					<div class="blog-content" set:html={post.content} />
 				</div>
 			))}
 		</div>
-
-		<!-- Resources Section -->
-		<div class="resources-section">
-			<h3>📄 Available Resources</h3>
-			<p>Download our guides and documents:</p>
-			<ul class="pdf-list">
-				<li>
-					<a href="/pdfs/sample-document.pdf" download>
-						📥 Sample Document
-					</a>
-				</li>
-				<li>
-					<a href="/pdfs/guide.pdf" download>
-						📥 Getting Started Guide
-					</a>
-				</li>
-			</ul>
-			<p style="margin-top: 20px; font-size: 0.9em; opacity: 0.7;">
-				<em>Note: Add your PDF files to the /public/pdfs/ directory</em>
-			</p>
-		</div>
-		
 		<DarkModeToggle />
 	</body>
 </html>

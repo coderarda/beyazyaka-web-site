@@ -1,2 +1,0 @@
-In this lab work, Inheritance helped us reduce the used memory size, and I think the object\-oriented approach is better because of the benefits it gives us over the procedural languages\. Like easier shortcuts while writing the code\. The main advantage of Java over C in projects like this is code reusability\. It helps us reduce the app size by a margin\. The main disadvantage I would only say would have been the execution speed being slower in java, however not by a long margin in this case\.
-

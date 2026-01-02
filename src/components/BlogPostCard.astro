@@ -1,5 +1,5 @@
 ---
-const { title, description, date, author, slug } = Astro.props;
+const { title, description, date, author, slug, content } = Astro.props;
 
 interface Props {
   title: string;
@@ -7,21 +7,21 @@ interface Props {
   date: Date;
   author: string;
   slug: string;
+  content?: string;
 }
 ---
 
 <div class="w3-card w3-margin w3-white blog-post-card">
   <div class="w3-container w3-padding">
     <h3 class="w3-text-blue">
-      <a href={`/blog/${slug}`} style="text-decoration: none; color: inherit;">
-        {title}
-      </a>
+      {title}
     </h3>
     <p class="w3-text-grey" style="margin-bottom: 10px;">
       <small>By {author} • {date.toLocaleDateString()}</small>
     </p>
-    <p>{description}</p>
-    <a href={`/blog/${slug}`} class="w3-button w3-blue w3-round">Read More →</a>
+    <div class="blog-content">
+      {content ? <div set:html={content} /> : <p>{description}</p>}
+    </div>
   </div>
 </div>
 

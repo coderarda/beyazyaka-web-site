@@ -3,8 +3,9 @@ import path from 'path';
 import mammoth from 'mammoth';
 
 const DOCX_UPLOAD_DIR = path.join(process.cwd(), 'public', 'docs', 'uploads');
-const MARKDOWN_OUTPUT_DIR = path.join(process.cwd(), 'src', 'data', 'markdown-uploads');
+const HTML_OUTPUT_DIR = path.join(process.cwd(), 'src', 'data', 'html-uploads');
 const METADATA_FILE = path.join(process.cwd(), 'src', 'data', 'doc-posts.json');
+const IMAGES_OUTPUT_DIR = path.join(process.cwd(), 'public', 'images', 'uploads');
 
 interface DocPostMetadata {
   filename: string;
@@ -13,12 +14,15 @@ interface DocPostMetadata {
   uploadedAt: string;
   title: string;
   slug: string;
-  markdownFile: string;
+  htmlFile: string;
   excerpt: string;
+  hasImages: boolean;
+  imageDir?: string;
+  category?: string;
 }
 
 function ensureDirectories() {
-  [DOCX_UPLOAD_DIR, MARKDOWN_OUTPUT_DIR, path.dirname(METADATA_FILE)].forEach((dir) => {
+  [DOCX_UPLOAD_DIR, HTML_OUTPUT_DIR, path.dirname(METADATA_FILE), IMAGES_OUTPUT_DIR].forEach((dir) => {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -45,11 +49,32 @@ function generateSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function createExcerpt(markdown: string, limit = 200) {
-  const cleaned = markdown.replace(/[#*>`\-]/g, '').replace(/\s+/g, ' ').trim();
+function createExcerpt(html: string, limit = 200) {
+  const cleaned = html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   if (!cleaned) return '';
   if (cleaned.length <= limit) return cleaned;
   return `${cleaned.slice(0, limit).trim()}...`;
+}
+
+function cleanupHtml(html: string): string {
+  let cleaned = html;
+  
+  // Remove empty table cells (but keep cells with content or images)
+  cleaned = cleaned.replace(/<td><\/td>/g, '');
+  cleaned = cleaned.replace(/<td>\s*<\/td>/g, '');
+  
+  // Remove empty paragraphs
+  cleaned = cleaned.replace(/<p><\/p>/g, '');
+  cleaned = cleaned.replace(/<p>\s*<\/p>/g, '');
+  
+  // Add responsive table wrapper class
+  cleaned = cleaned.replace(/<table class="table">/g, '<div class="table-responsive"><table class="table">');
+  cleaned = cleaned.replace(/<\/table>/g, '</table></div>');
+  
+  // Clean up multiple consecutive line breaks
+  cleaned = cleaned.replace(/(<br\s*\/?>\s*){3,}/g, '<br /><br />');
+  
+  return cleaned;
 }
 
 export async function POST({ request }: { request: Request }) {
@@ -57,6 +82,7 @@ export async function POST({ request }: { request: Request }) {
     ensureDirectories();
     const formData = await request.formData();
     const file = formData.get('file') as File;
+    const category = formData.get('category') as string;
 
     if (!file) {
       return new Response(JSON.stringify({ error: 'No file provided' }), {
@@ -93,12 +119,64 @@ export async function POST({ request }: { request: Request }) {
     const docxPath = path.join(DOCX_UPLOAD_DIR, filename);
     fs.writeFileSync(docxPath, buffer);
 
-    const { value: markdown } = await (mammoth as any).convertToMarkdown({ buffer });
-    const markdownFile = `${slug}.md`;
-    const markdownPath = path.join(MARKDOWN_OUTPUT_DIR, markdownFile);
-    fs.writeFileSync(markdownPath, markdown);
+    // Create a directory for this document's images
+    const docImageDir = path.join(IMAGES_OUTPUT_DIR, slug);
+    if (!fs.existsSync(docImageDir)) {
+      fs.mkdirSync(docImageDir, { recursive: true });
+    }
 
-    const excerpt = createExcerpt(markdown);
+    // Configure mammoth to convert images and save them
+    const options = {
+      convertImage: mammoth.images.imgElement(function(image) {
+        return image.read("base64").then(function(imageBuffer) {
+          // Generate a unique filename for the image using a counter and extension
+          const imageCounter = Math.floor(Math.random() * 10000);
+          const imageExtension = image.contentType.split('/')[1] || 'png';
+          const imageFileName = `image_${imageCounter}.${imageExtension}`;
+          const imagePath = path.join(docImageDir, imageFileName);
+          const publicImagePath = `/images/uploads/${slug}/${imageFileName}`;
+          
+          // Save the image file
+          fs.writeFileSync(imagePath, imageBuffer, 'base64');
+          
+          // Return the HTML image element with proper path
+          return {
+            src: publicImagePath
+          };
+        });
+      }),
+      styleMap: [
+        "p[style-name='Heading 1] => h1:fresh",
+        "p[style-name='Heading 2] => h2:fresh",
+        "p[style-name='Heading 3] => h3:fresh",
+        "p[style-name='Heading 4] => h4:fresh",
+        "p[style-name='Heading 5] => h5:fresh",
+        "p[style-name='Heading 6] => h6:fresh",
+        "p[style-name='Title'] => h1.title:fresh",
+        "p[style-name='Subtitle'] => h2.subtitle:fresh",
+        "r[style-name='Strong'] => strong",
+        "r[style-name='Emphasis'] => em",
+        "table => table.table",
+        "tr => tr.table-row",
+        "td => td.table-cell",
+        "th => th.table-header"
+      ]
+    };
+
+    const { value: html } = await mammoth.convertToHtml({ buffer }, options);
+    
+    // Clean up the HTML to remove empty cells and improve structure
+    const cleanedHtml = cleanupHtml(html);
+    
+    const htmlFile = `${slug}.html`;
+    const htmlPath = path.join(HTML_OUTPUT_DIR, htmlFile);
+    fs.writeFileSync(htmlPath, cleanedHtml);
+
+    const excerpt = createExcerpt(cleanedHtml);
+    
+    // Check if the HTML contains images
+    const hasImages = cleanedHtml.includes('<img');
+    
     const metadata: DocPostMetadata = {
       filename,
       originalName: file.name,
@@ -106,8 +184,11 @@ export async function POST({ request }: { request: Request }) {
       uploadedAt: new Date().toISOString(),
       title: file.name.replace(/\.docx$/i, ''),
       slug,
-      markdownFile,
+      htmlFile,
       excerpt,
+      hasImages,
+      imageDir: hasImages ? `/images/uploads/${slug}` : undefined,
+      category: category || 'General',
     };
 
     const allMetadata = loadMetadata();

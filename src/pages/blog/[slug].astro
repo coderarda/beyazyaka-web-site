@@ -2,6 +2,7 @@
 import { getWordBlogPost, getWordBlogPosts } from '../../utils/wordBlogPosts';
 import { parse } from 'marked';
 import DarkModeToggle from '../../components/DarkModeToggle.astro';
+import { CATEGORIES } from '../../config';
 
 export async function getStaticPaths() {
 	const posts = getWordBlogPosts();
@@ -147,6 +148,14 @@ if (!post) {
 			.article-body :global(img) {
 				max-width: 100%;
 				height: auto;
+				display: block;
+				margin: 10px 0;
+				border-radius: 4px;
+			}
+
+			.article-body :global(.table-responsive) {
+				overflow-x: auto;
+				margin: 20px 0;
 			}
 
 			.article-body :global(table) {
@@ -158,8 +167,22 @@ if (!post) {
 			.article-body :global(th),
 			.article-body :global(td) {
 				border: 1px solid #ddd;
-				padding: 8px;
+				padding: 12px;
 				text-align: left;
+				vertical-align: top;
+			}
+
+			.article-body :global(td p) {
+				margin: 4px 0;
+			}
+
+			.article-body :global(td img) {
+				margin: 0;
+			}
+
+			body.dark-mode .article-body :global(th),
+			body.dark-mode .article-body :global(td) {
+				border-color: #444 !important;
 			}
 
 			.article-body :global(pre) {
@@ -202,7 +225,48 @@ if (!post) {
 			body.dark-mode .back-button {
 				color: #6b9cdf !important;
 			}
+			.dropdown {
+				position: relative;
+				display: inline-block;
+			}
 
+			.dropdown-content {
+				display: none;
+				position: absolute;
+				background-color: #f9f9f9;
+				min-width: 160px;
+				box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+				z-index: 1000;
+				border-radius: 4px;
+				margin-top: 2px;
+			}
+
+			.dropdown-content a {
+				color: black;
+				padding: 12px 16px;
+				text-decoration: none;
+				display: block;
+			}
+
+			.dropdown-content a:hover {
+				background-color: #f1f1f1;
+			}
+
+			.dropdown:hover .dropdown-content {
+				display: block;
+			}
+
+			body.dark-mode .dropdown-content {
+				background-color: #3a3a3a !important;
+			}
+
+			body.dark-mode .dropdown-content a {
+				color: #e0e0e0 !important;
+			}
+
+			body.dark-mode .dropdown-content a:hover {
+				background-color: #4a4a4a !important;
+			}
 		</style>
 	</head>
 	<body>
@@ -210,6 +274,14 @@ if (!post) {
 			<h4>
 			<b>Beyazyaka</b></h4>
 			<a href="/" class="w3-button w3-round w3-white w3-margin-left" style="font-size: 1.17em;">Ana sayfa</a>
+			<div class="dropdown">
+				<button class="w3-button w3-round w3-white" style="font-size: 1.17em;">Categories ▼</button>
+				<div class="dropdown-content">
+					{CATEGORIES.map((cat) => (
+						<a href={`/category/${cat}`}>{cat}</a>
+					))}
+				</div>
+			</div>
 			<button id="darkModeToggle" class="w3-button w3-round w3-white" style="margin-left: auto;">🌙</button>
 		</div>
 

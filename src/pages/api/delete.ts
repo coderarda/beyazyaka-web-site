@@ -2,11 +2,12 @@ import fs from 'fs';
 import path from 'path';
 
 const DOCX_UPLOAD_DIR = path.join(process.cwd(), 'public', 'docs', 'uploads');
-const MARKDOWN_OUTPUT_DIR = path.join(process.cwd(), 'src', 'data', 'markdown-uploads');
+const HTML_OUTPUT_DIR = path.join(process.cwd(), 'src', 'data', 'html-uploads');
 const METADATA_FILE = path.join(process.cwd(), 'src', 'data', 'doc-posts.json');
+const IMAGES_OUTPUT_DIR = path.join(process.cwd(), 'public', 'images', 'uploads');
 
 function ensureDirectories() {
-  [DOCX_UPLOAD_DIR, MARKDOWN_OUTPUT_DIR, path.dirname(METADATA_FILE)].forEach((dir) => {
+  [DOCX_UPLOAD_DIR, HTML_OUTPUT_DIR, path.dirname(METADATA_FILE)].forEach((dir) => {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -48,14 +49,23 @@ export async function DELETE({ request }: { request: Request }) {
     }
 
     const docxPath = path.join(DOCX_UPLOAD_DIR, entry.filename);
-    const markdownPath = path.join(MARKDOWN_OUTPUT_DIR, entry.markdownFile);
+    const htmlPath = path.join(HTML_OUTPUT_DIR, entry.htmlFile || '');
 
     if (fs.existsSync(docxPath)) {
       fs.unlinkSync(docxPath);
     }
 
-    if (fs.existsSync(markdownPath)) {
-      fs.unlinkSync(markdownPath);
+    if (htmlPath && fs.existsSync(htmlPath)) {
+      fs.unlinkSync(htmlPath);
+    }
+
+    // Delete images directory if it exists
+    if (entry.imageDir) {
+      const imageDirPath = path.join(IMAGES_OUTPUT_DIR, entry.slug);
+      if (fs.existsSync(imageDirPath)) {
+        // Remove the directory and all its contents
+        fs.rmSync(imageDirPath, { recursive: true, force: true });
+      }
     }
 
     const updatedMetadata = metadata.filter((item) => item.slug !== slug);
